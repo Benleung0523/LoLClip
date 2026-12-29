@@ -35,6 +35,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        guard acquireSingleInstanceLock() else {
+            status.stringValue = L("Another LoLClip is already running", "已經有另一個 LoLClip 在執行")
+            log(L("Another LoLClip (or the lolclip command) is already running. Quit it, then reopen this app.",
+                  "已經有另一個 LoLClip（或 lolclip 指令）在執行。請先結束它，再重新開啟這個 App。"))
+            return
+        }
+
         let engine = Engine.shared
         Hotkey.shared.onPress = { engine.manualMark() }
         if !engine.config.hotkey.isEmpty, !Hotkey.shared.register(engine.config.hotkey) {

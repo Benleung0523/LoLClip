@@ -10,7 +10,7 @@ Leave LoLClip open, play, and when the match ends your kills, deaths, multikills
   <img src="docs/main-window.png" width="520" alt="LoLClip main window showing a recording in progress">
 </p>
 
-> **Status:** new project. Recording, event detection and cutting are tested end to end against a simulated match (`Scripts/mock-game.py`); reports from real matches are welcome in the issues.
+> **Status:** new project, working in real matches on an Apple silicon MacBook Air. Bug reports are welcome in the issues.
 
 ## How it works
 
@@ -87,7 +87,8 @@ It reads the same settings file; flags such as `--fps 30`, `--whole-screen` or `
 ## Limitations
 
 - Only events the game reports can be clipped automatically: a dodge or an escape with no kill needs the manual hotkey.
-- The full match is recorded while you play and removed afterwards, so you need free disk space for one match.
+- The full match is recorded while you play and removed afterwards, so you need free disk space for one match: about 6 GB for a 35-minute match at 1080p60.
+- Only one LoLClip can run at a time (the app or the command-line tool, not both).
 - If LoLClip is force-killed mid-match, that match's recording may be unreadable.
 - Spectating and replays have no active player, so nothing is clipped automatically there.
 

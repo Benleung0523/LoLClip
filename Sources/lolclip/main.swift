@@ -115,6 +115,10 @@ let signalSources: [DispatchSourceSignal] = [SIGINT, SIGTERM].map { sig in
     return src
 }
 
+if command == .run, !acquireSingleInstanceLock() {
+    die("LoLClip is already running (the app or another lolclip). Quit it first.")
+}
+
 if command == .test {
     Task { exit(await engine.selfTest() ? 0 : 1) }
 } else {

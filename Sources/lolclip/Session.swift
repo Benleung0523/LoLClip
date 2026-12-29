@@ -194,6 +194,7 @@ final class Engine {
         log("waiting for a League game… clips go to \(tilde(config.outURL.path))")
         var misses = 0
         var ignoreUntilGone = false
+        var failures = 0 // recordings that broke during the current match
         while !stopping {
             let game = await fetchGame()
             if stopping { break }
@@ -213,7 +214,7 @@ final class Engine {
                 current?.ingest(game)
             } else {
                 misses += 1
-                if misses >= 3 { ignoreUntilGone = false }
+                if misses >= 3 { ignoreUntilGone = false; failures = 0 }
             }
             if let s = current {
                 let ended = s.endAt.map { Date() >= $0 } ?? false
@@ -222,7 +223,9 @@ final class Engine {
                     current = nil
                     if let err { log("recording stopped: \(err)") }
                     await s.finish()
-                    ignoreUntilGone = ended || err != nil
+                    // A broken recording is restarted for the rest of the match, but not forever.
+                    if err != nil { failures += 1 }
+                    ignoreUntilGone = ended || failures >= 3
                     if !stopping { log("waiting for the next game…") }
                 }
             }

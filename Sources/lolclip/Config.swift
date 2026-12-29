@@ -61,6 +61,16 @@ struct Config: Codable, Equatable {
     }
 }
 
+/// Two LoLClip processes recording at once break each other's recording, so only one may run the engine.
+/// Returns false when another instance already holds the lock.
+func acquireSingleInstanceLock() -> Bool {
+    let url = Config.fileURL.deletingLastPathComponent().appendingPathComponent("lock")
+    try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let fd = open(url.path, O_CREAT | O_RDWR, 0o644)
+    guard fd >= 0 else { return true }
+    return flock(fd, LOCK_EX | LOCK_NB) == 0 // held until the process exits
+}
+
 /// Where the game serves the Live Client Data API. Overridable for testing against a mock.
 let liveClientBase = ProcessInfo.processInfo.environment["LOLCLIP_API"] ?? "https://127.0.0.1:2999"
 
